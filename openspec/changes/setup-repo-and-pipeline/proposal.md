@@ -73,9 +73,10 @@ None.
 ## Impact
 
 - New files only; the repository is empty apart from `CLAUDE.md`, `assets/icon/` and `openspec/`.
-- Owner actions (cannot be done from Claude Code without the owner): create the code-signing certificate and store
-  `SIGNING_PFX_BASE64` and `SIGNING_PFX_PASSWORD` as secrets of the environment `release`; run
-  `./build/Setup-Repository.ps1` with admin rights after the first merge.
+- Owner action (needs admin rights on the repository): after the merge run `./build/Setup-Repository.ps1`. As in
+  AzDO-mcp it applies all settings, creates the environment `release`, creates the self-signed code-signing
+  certificate and stores `SIGNING_PFX_BASE64` and `SIGNING_PFX_PASSWORD` as secrets of that environment. The owner
+  then commits `build/signing/AiWorkbench.cer` and adds the thumbprint to `SECURITY.md`.
 - NuGet packages (all already used in AzDO-mcp, versions as there): `Velopack`, `xunit.v3`,
   `Microsoft.Testing.Extensions.CodeCoverage`. Tool: `vpk`. No other packages.
 - Third-party actions: `actions/*`, `github/codeql-action`, `anchore/scan-action`, `actions/attest-build-provenance`,

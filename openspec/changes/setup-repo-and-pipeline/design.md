@@ -47,7 +47,8 @@ without a merge.
 
 The release job declares `environment: release`. The environment has the owner as required reviewer and holds the
 signing secrets. Repository-level signing secrets are not used. `Setup-Repository.ps1` creates the environment and its
-protection rule; it does not set secrets (the owner sets them with `gh secret set --env release`).
+protection rule (owner as reviewer, deployment policy for tags `v*.*.*` only) and, as in AzDO-mcp, creates the
+certificate and sets the signing secrets in the environment through stdin of `gh secret set --env release`.
 
 ### Provenance
 
@@ -69,7 +70,7 @@ certificate from stage 1 on.
 - **Release environment without secrets**: a tag pushed before the owner set the secrets fails in the signing step;
   that is the intended behaviour.
 
-## Open questions
+### Manual release runs
 
-- Certificate: new self-signed certificate like AzDO-mcp, or a certificate from a CA? Proposal: self-signed like the
-  MCP family, public part committed.
+Because the environment accepts tag refs only, a manual release run must be started on the tag:
+`gh workflow run release.yml --ref v1.2.3 -f tag=v1.2.3`.
