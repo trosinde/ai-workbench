@@ -13,8 +13,8 @@ You will get an answer as soon as the maintainer has reviewed the report.
 Regular releases (tags without `-`) are signed with the code signing certificate of AI Workbench. Its public part
 is committed as `build/signing/AiWorkbench.cer`.
 
-- SHA-1 thumbprint: (added when the certificate is created)
-- Valid until: (added when the certificate is created)
+- SHA-1 thumbprint: 9C038EC261C221630200C0EE3AB6647A88510E5F
+- Valid until: 2029-12-14
 
 Every release also carries `SHA256SUMS.txt`, a CycloneDX SBOM and build provenance attestations
 (`gh attestation verify <file> --repo trosinde/ai-workbench`).
