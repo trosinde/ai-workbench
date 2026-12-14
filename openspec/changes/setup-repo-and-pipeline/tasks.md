@@ -4,7 +4,7 @@
 
 - [x] 1.1 `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`,
       `.gitignore`, `dotnet-tools.json` from AzDO-mcp, renamed. Verify: `dotnet build` on Linux succeeds.
-- [ ] 1.2 `AiWorkbench.slnx` with `AiWorkbench.Core`, `AiWorkbench.App` (WPF, window "AI Workbench", AW icon,
+- [x] 1.2 `AiWorkbench.slnx` with `AiWorkbench.Core`, `AiWorkbench.App` (WPF, window "AI Workbench", AW icon,
       Velopack bootstrap) and `AiWorkbench.Tests`. Verify: `dotnet test` green on Linux (Core), app builds on Windows CI.
 - [x] 1.3 `README.md`, `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`. Verify: review in the pull request.
 
@@ -18,7 +18,7 @@
 
 ## 3. CI
 
-- [ ] 3.1 `.github/workflows/ci.yml` with jobs `Build and test (Windows)`, `Core tests (Linux) and licences`,
+- [x] 3.1 `.github/workflows/ci.yml` with jobs `Build and test (Windows)`, `Core tests (Linux) and licences`,
       `OpenSpec validate` (pinned OpenSpec version). Verify: all three green on this pull request.
 - [x] 3.2 `build/coverage-gate.ps1` (80 % for `AiWorkbench.Core`) and `build/check-licenses.py`. Verify: CI log
       shows coverage and licence check.
@@ -29,18 +29,18 @@
 
 ## 4. Security scans
 
-- [ ] 4.1 `.github/workflows/security.yml` with `CodeQL (C#)` and `SCA (dependencies)` (`build/sbom.slnf`, CycloneDX,
+- [x] 4.1 `.github/workflows/security.yml` with `CodeQL (C#)` and `SCA (dependencies)` (`build/sbom.slnf`, CycloneDX,
       Grype `severity-cutoff: high`). Verify: both green on this pull request, SBOM artifact lists only shipped
       packages.
 
 ## 5. Signing and release
 
-- [ ] 5.1 `build/Build-Release.ps1` and `build/signing/` from AzDO-mcp, manual steps removed. Verify: signing test
+- [x] 5.1 `build/Build-Release.ps1` and `build/signing/` from AzDO-mcp, manual steps removed. Verify: signing test
       job (5.3) builds a signed package.
 - [ ] 5.2 `.github/workflows/release.yml`: tags `v*.*.*`, `environment: release`, sign, `vpk pack`, SBOM scan as last
       gate, `actions/attest-build-provenance`, SBOM and `SHA256SUMS.txt` as assets. Verify: dry run with a test tag
       after the owner set the secrets.
-- [ ] 5.3 `.github/workflows/signing-test.yml` and `build/Test-ReleaseSignatures.ps1`. Verify: green on this pull
+- [x] 5.3 `.github/workflows/signing-test.yml` and `build/Test-ReleaseSignatures.ps1`. Verify: green on this pull
       request with a throw-away certificate; an unsigned file stops the build (negative scenario).
 - [ ] 5.4 Owner: `./build/Setup-Repository.ps1` creates the certificate and the secrets in environment `release`;
       commit `build/signing/AiWorkbench.cer` and add the thumbprint to `SECURITY.md`. Verify:
