@@ -1,0 +1,19 @@
+schema: spec-driven
+
+context: |
+  AI Workbench: Windows desktop app (WPF, .NET 10) in the style of Claude Desktop on an exchangeable,
+  hardened agent core (OpenCode fork by default, GitHub Copilot SDK as alternative), behind IAgentCore.
+  Stack, conventions, capabilities and stage plan: openspec/project.md. Binding rules: CLAUDE.md.
+  - Windows 10/11 only; per-user install, no admin rights, no UAC, no writes outside the user profile.
+  - Nothing is downloaded or installed at runtime. No npm dependencies in the UI.
+  - No new NuGet or Python packages without asking the owner. No GPL/AGPL.
+  - Secrets only in the Windows Credential Manager; never in files, logs, tests or commits. Placeholders only.
+  - Everything in English: artifacts, UI strings, messages, manual.
+
+rules:
+  specs:
+    - Every security lock gets a negative scenario (WHEN the lock is on and X is attempted, THEN X does not happen).
+    - Quote UI strings exactly as the application shows them.
+  tasks:
+    - Every task states how it is verified (test name, command or manual check).
+    - Every negative scenario of a security lock has a regression test task.
