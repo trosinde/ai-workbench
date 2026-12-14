@@ -1,0 +1,8 @@
+{
+  "solution": {
+    "path": "../AiWorkbench.slnx",
+    "projects": [
+      "src/AiWorkbench.App/AiWorkbench.App.csproj"
+    ]
+  }
+}

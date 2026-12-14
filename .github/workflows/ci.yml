@@ -1,0 +1,131 @@
+name: CI
+
+# Same jobs and check names as the MCP server family (AzDO, Outlook, Intranet, SonarQube, Polarion). The ruleset
+# "main protection" (build/Setup-Repository.ps1) requires "Build and test (Windows)" and "OpenSpec validate".
+# Every action is pinned by commit SHA (repository setting sha_pinning_required); the step "Actions pinned by SHA"
+# rejects any reference that is not.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  build-test:
+    name: Build and test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'dotnet-tools.json', '**/global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Check solution
+        shell: pwsh
+        run: |
+          if (-not (Test-Path AiWorkbench.slnx)) { throw 'AiWorkbench.slnx not found' }
+
+      - name: Restore
+        run: dotnet restore AiWorkbench.slnx
+
+      - name: Build
+        run: dotnet build AiWorkbench.slnx -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test --solution AiWorkbench.slnx -c Release --no-build
+          --coverage --coverage-output-format cobertura
+          --report-xunit-trx
+          --results-directory TestResults
+
+      # Failed tests as annotations: readable on the run page and via the public API, without log access.
+      - name: Annotate failed tests
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem TestResults -Filter *.trx -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+            [xml]$trx = Get-Content $_.FullName -Raw
+            foreach ($r in $trx.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed') {
+              $msg = "$($r.Output.ErrorInfo.Message)" -replace '\r?\n', ' ' -replace '%', '%25'
+              if ($msg.Length -gt 900) { $msg = $msg.Substring(0, 900) + ' ...' }
+              $title = "$($r.testName)" -replace '%', '%25' -replace ',', '%2C' -replace ':', '%3A'
+              Write-Output "::error title=$title::$msg"
+            }
+          }
+
+      - name: Coverage gate (Core >= 80 %)
+        shell: pwsh
+        run: ./build/coverage-gate.ps1 -Results TestResults -Package AiWorkbench.Core -Minimum 80
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ runner.os }}
+          path: TestResults/
+          if-no-files-found: warn
+
+  core-linux:
+    # Core and the tests that need no Windows also build and run under WSL/Linux; licence check.
+    name: Core tests (Linux) and licences
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'dotnet-tools.json', '**/global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build (EnableWindowsTargeting)
+        run: dotnet build AiWorkbench.slnx -c Release
+
+      - name: Core tests
+        run: dotnet test --project tests/AiWorkbench.Tests -c Release --no-build
+
+      - name: Licence check (no GPL/AGPL)
+        run: python3 build/check-licenses.py AiWorkbench.slnx
+
+      - name: Actions pinned by SHA
+        run: python3 build/check-action-pins.py .github/workflows
+
+  openspec:
+    name: OpenSpec validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Validate specs
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: npx --yes @fission-ai/openspec@1.17.0 validate --all --strict --no-interactive
