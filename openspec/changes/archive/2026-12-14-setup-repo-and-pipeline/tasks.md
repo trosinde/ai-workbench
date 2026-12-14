@@ -25,7 +25,7 @@
 - [x] 3.3 CI step "Actions pinned by SHA" (`build/check-action-pins.py`) rejects any `uses:` without a 40-character
       SHA. Verify: the script fails on a workflow with `actions/checkout@v7` and `actions/cache@main` (run locally
       against a scratch folder) and passes on `.github/workflows`.
-- [ ] 3.4 `.github/dependabot.yml` for `github-actions` and `nuget`. Verify: Dependabot tab lists both after merge.
+- [x] 3.4 `.github/dependabot.yml` for `github-actions` and `nuget`. Verify: Dependabot tab lists both after merge.
 
 ## 4. Security scans
 
@@ -37,7 +37,7 @@
 
 - [x] 5.1 `build/Build-Release.ps1` and `build/signing/` from AzDO-mcp, manual steps removed. Verify: signing test
       job (5.3) builds a signed package.
-- [ ] 5.2 `.github/workflows/release.yml`: tags `v*.*.*`, `environment: release`, sign, `vpk pack`, SBOM scan as last
+- [x] 5.2 `.github/workflows/release.yml`: tags `v*.*.*`, `environment: release`, sign, `vpk pack`, SBOM scan as last
       gate, `actions/attest-build-provenance`, SBOM and `SHA256SUMS.txt` as assets. Verify: dry run with a test tag
       after the owner set the secrets.
 - [x] 5.3 `.github/workflows/signing-test.yml` and `build/Test-ReleaseSignatures.ps1`. Verify: green on this pull
@@ -50,5 +50,5 @@
 
 - [x] 6.1 `openspec validate setup-repo-and-pipeline --strict`. Verify: no errors.
 - [x] 6.2 Owner runs `./build/Setup-Repository.ps1`, then `./build/Test-RepositorySetup.ps1`. Verify: no difference.
-- [ ] 6.3 First release `v0.0.1` of the empty app. Verify: setup installs per user without UAC, assets include SBOM,
+- [x] 6.3 First release `v0.0.1` of the empty app. Verify: setup installs per user without UAC, assets include SBOM,
       `SHA256SUMS.txt` and provenance; `gh attestation verify` succeeds.
