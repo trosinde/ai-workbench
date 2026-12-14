@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AiWorkbench</AssemblyName>
+    <RootNamespace>AiWorkbench.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\icon\AW-Workbench.ico</ApplicationIcon>
+    <!-- Own Main (Program.cs) so Velopack runs before WPF starts. -->
+    <StartupObject>AiWorkbench.App.Program</StartupObject>
+    <!-- WPF0001: ThemeMode (Fluent) is marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\icon\AW-Workbench.ico" Link="Assets\AW-Workbench.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Velopack" />
+    <ProjectReference Include="..\AiWorkbench.Core\AiWorkbench.Core.csproj" />
+  </ItemGroup>
+</Project>
